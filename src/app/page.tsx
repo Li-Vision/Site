@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { AndroidIcon } from "@/components/AndroidIcon";
+import { ApkDownload } from "@/components/ApkDownload";
 import { ButtonLink, Card } from "@/components/ui";
 
 const APK_URL = process.env.NEXT_PUBLIC_APK_URL;
@@ -52,7 +54,7 @@ export default function Home() {
               textos para Libras — tudo construído com a ajuda da comunidade.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="#baixar" className="px-6 py-3 text-base">Baixar o app</ButtonLink>
+              <ButtonLink href="#baixar" className="gap-2.5 px-6 py-3 text-base"><AndroidIcon size={24} color="#06222a" eyes="#00e5ff" />Baixar o app</ButtonLink>
               <ButtonLink href="/traduzir" variant="outline" className="px-6 py-3 text-base">Traduzir um texto</ButtonLink>
             </div>
           </div>
@@ -125,9 +127,7 @@ export default function Home() {
             pedir.
           </p>
           {APK_URL ? (
-            <ButtonLink href={APK_URL} className="mt-8 px-8 py-3 text-base" prefetch={false}>
-              Baixar APK para Android
-            </ButtonLink>
+            <div className="mt-8"><ApkDownload href={APK_URL} /></div>
           ) : (
             <p className="mt-8 rounded-lg border border-line px-4 py-3 text-sm text-subtle">
               O link de download será publicado em breve.
