@@ -1,0 +1,60 @@
+# Li-Vision — site
+
+Versão web do Li-Vision: divulgação do projeto, módulo de aprendizado, tradução
+para Libras (VLibras) e o painel de administração pensado para tela grande.
+
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, hospedado na Vercel.
+Os dados vêm da mesma API do app ([Li-Vision/API](https://github.com/Li-Vision/API)).
+
+## Páginas
+
+| Área | Rotas |
+|---|---|
+| Pública | `/` (apresentação e download do APK), `/traduzir`, `/entrar`, `/cadastro`, `/recuperar-senha` |
+| Com conta | `/aprender`, `/aprender/[id]`, `/perfil`, `/ranking` |
+| Admin | `/admin` (visão geral), `/admin/quarentena`, `/admin/datasets`, `/admin/datasets/[id]`, `/admin/modelos`, `/admin/modelos/[nome]`, `/admin/treino`, `/admin/aprendizado`, `/admin/config` |
+
+Na quarentena: `↑`/`↓` navegam, `1`–`9` escolhem o sinal, `S` usa o sugerido,
+`A` aprova e `D` `D` descarta.
+
+## Como a autenticação funciona
+
+O navegador **nunca fala direto com a API** (padrão *backend-for-frontend*):
+
+- `/api/auth/*` chama `/auth/login`, `/auth/register`… da API e guarda o token
+  e o refresh token do Supabase em **cookies `httpOnly`** — nenhum script da
+  página consegue lê-los.
+- `/api/backend/<rota>` repassa as chamadas das telas para a API anexando o
+  token, e renova a sessão sozinho quando ela expira. Só passam as rotas da
+  lista em `src/lib/backend.ts`.
+- `src/proxy.ts` só redireciona quem não está logado (ou não é admin) — uma
+  checagem otimista. **Quem autoriza de verdade é a API**, que valida token e
+  papel em toda chamada: forjar o cookie `lv_user` só abre uma tela vazia.
+
+Por isso a API não precisa de CORS para o site.
+
+## Rodando localmente
+
+```bash
+npm install
+cp .env.example .env.local   # ajuste se for usar outra API
+npm run dev                  # http://localhost:3000
+```
+
+Antes de abrir PR: `npm run lint`, `npx tsc --noEmit` e `npm run build`.
+
+## Variáveis de ambiente
+
+| Variável | Uso |
+|---|---|
+| `LIVISION_API_URL` | URL da API (só no servidor). Padrão: `https://li-vision-api.onrender.com` |
+| `NEXT_PUBLIC_APK_URL` | Link do APK mais recente (build `production-apk` do EAS), usado no botão "Baixar" |
+
+## Deploy na Vercel
+
+1. Importe o repositório `Li-Vision/Site` na Vercel (framework: Next.js, sem ajustes).
+2. Em *Settings → Environment Variables*, defina as variáveis acima.
+3. Cada push na `main` publica; cada PR ganha uma URL de pré-visualização.
+
+A API está no plano gratuito do Render e dorme quando fica parada: a primeira
+chamada pode levar ~50 s. As telas mostram um aviso quando isso acontece.
