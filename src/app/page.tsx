@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ButtonLink, Card } from "@/components/ui";
 
 const APK_URL = process.env.NEXT_PUBLIC_APK_URL;
@@ -133,8 +134,8 @@ export default function Home() {
             </p>
           )}
           <p className="mt-6 text-sm text-subtle">
-            Sem Android? Você ainda pode <a href="/traduzir" className="text-primary hover:underline">traduzir textos</a> e{" "}
-            <a href="/cadastro" className="text-primary hover:underline">criar uma conta</a> para aprender pelo site.
+            Sem Android? Aqui no site você pode <Link href="/traduzir" className="text-primary hover:underline">traduzir textos</Link> e{" "}
+            <Link href="/aprender" className="text-primary hover:underline">aprender Libras</Link>.
           </p>
         </div>
       </section>

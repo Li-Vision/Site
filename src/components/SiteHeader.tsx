@@ -35,7 +35,7 @@ export function SiteHeader() {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
     setMenu(false);
-    router.push("/");
+    router.push("/entrar");
     router.refresh();
   };
 
@@ -67,7 +67,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          {user === undefined ? null : user ? (
+          {user ? (
             <div className="relative">
               <button
                 onClick={() => setMenu((m) => !m)}
@@ -94,16 +94,7 @@ export function SiteHeader() {
                 </div>
               )}
             </div>
-          ) : (
-            <>
-              <Link href="/entrar" className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:text-fg">
-                Entrar
-              </Link>
-              <Link href="/cadastro" className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-black hover:brightness-110">
-                Criar conta
-              </Link>
-            </>
-          )}
+          ) : null}
         </div>
       </div>
       {/* navegação compacta no celular */}
