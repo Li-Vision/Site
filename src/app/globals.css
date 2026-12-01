@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* Paleta escura do app (App/constants/theme.ts -> AppColorsDark). */
+@theme {
+  --color-bg: #10141a;
+  --color-bg-alt: #0b0e14;
+  --color-surface: #1c2026;
+  --color-surface-alt: #262a31;
+  --color-primary: #00e5ff;
+  --color-primary-dim: rgba(0, 229, 255, 0.12);
+  --color-fg: #ffffff;
+  --color-fg-alt: #dfe2eb;
+  --color-muted: #a0aab5;
+  --color-subtle: #888888;
+  --color-purple: #b388ff;
+  --color-gold: #ffdf00;
+  --color-success: #4caf50;
+  --color-warning: #ffab00;
+  --color-error: #ff6b6b;
+  --color-danger: #ff4444;
+  --color-line: rgba(255, 255, 255, 0.06);
+  --color-line-cyan: rgba(0, 229, 255, 0.2);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Barra de rolagem discreta nas listas longas do painel. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-surface-alt) transparent;
+}
