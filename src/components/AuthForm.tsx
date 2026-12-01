@@ -52,7 +52,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col justify-center px-4 py-12">
       <div className="mb-8 flex flex-col items-center gap-3">
-        <Image src="/logo.png" alt="" width={72} height={72} priority />
+        <Image src="/logo.png" alt="" width={128} height={77} priority />
         <p className="text-2xl font-bold">
           Li<span className="text-primary">-Vision</span>
         </p>

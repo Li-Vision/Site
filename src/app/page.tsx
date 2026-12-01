@@ -57,7 +57,7 @@ export default function Home() {
             </div>
           </div>
           <div className="flex justify-center">
-            <Image src="/logo.png" alt="Logo do Li-Vision" width={340} height={340} priority className="drop-shadow-[0_0_40px_rgba(0,229,255,0.25)]" />
+            <Image src="/logo.png" alt="Logo do Li-Vision" width={788} height={475} priority sizes="(min-width: 768px) 480px, 90vw" className="h-auto w-full max-w-[480px] drop-shadow-[0_0_40px_rgba(0,229,255,0.25)]" />
           </div>
         </div>
       </section>

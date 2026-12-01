@@ -46,7 +46,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4">
         <Link href="/" className="flex items-center gap-2" aria-label="Li-Vision, início">
-          <Image src="/logo.png" alt="" width={36} height={36} priority />
+          <Image src="/logo.png" alt="" width={56} height={34} priority />
           <span className="text-lg font-bold">
             Li<span className="text-primary">-Vision</span>
           </span>
