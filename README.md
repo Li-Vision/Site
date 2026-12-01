@@ -10,8 +10,8 @@ Os dados vêm da mesma API do app ([Li-Vision/API](https://github.com/Li-Vision/
 
 | Área | Rotas |
 |---|---|
-| Pública | `/` (apresentação e download do APK), `/traduzir`, `/entrar`, `/cadastro`, `/recuperar-senha` |
-| Com conta | `/aprender`, `/aprender/[id]`, `/perfil`, `/ranking` |
+| Sem login (só estas duas) | `/entrar`, `/recuperar-senha` |
+| Com conta | `/` (apresentação e download do APK), `/traduzir`, `/aprender`, `/aprender/[id]`, `/perfil`, `/ranking` |
 | Admin | `/admin` (visão geral), `/admin/quarentena`, `/admin/datasets`, `/admin/datasets/[id]`, `/admin/modelos`, `/admin/modelos/[nome]`, `/admin/treino`, `/admin/aprendizado`, `/admin/config` |
 
 Na quarentena: `↑`/`↓` navegam, `1`–`9` escolhem o sinal, `S` usa o sugerido,
@@ -32,6 +32,12 @@ O navegador **nunca fala direto com a API** (padrão *backend-for-frontend*):
   papel em toda chamada: forjar o cookie `lv_user` só abre uma tela vazia.
 
 Por isso a API não precisa de CORS para o site.
+
+**Site fechado:** sem sessão, qualquer página redireciona para `/entrar` (menos
+`/entrar` e `/recuperar-senha`). A regra do `proxy.ts` lista só o que é público,
+então uma página nova já nasce protegida. Não há cadastro no site: as contas
+são criadas pelo app. O site também pede aos buscadores para não indexar
+(`robots: noindex`).
 
 ## Rodando localmente
 

@@ -1,15 +1,23 @@
 import { NextRequest } from "next/server";
 import { backendFetch, isAllowed } from "@/lib/backend";
+import { TOKEN_COOKIE } from "@/lib/session-shared";
 
 /*
  * Proxy do navegador para a API (padrão backend-for-frontend): o cliente chama
  * /api/backend/<rota>, o servidor anexa o token da sessão (cookie httpOnly) e
- * repassa. Só rotas da lista em lib/backend.ts passam.
+ * repassa. Só rotas da lista em lib/backend.ts passam, e só com sessão.
  */
 
 const MAX_BODY = 8 * 1024 * 1024; // uploads de imagem/avatar
 
 async function handle(req: NextRequest, ctx: RouteContext<"/api/backend/[...path]">) {
+  // Site fechado: sem sessão nada passa, nem as rotas que a própria API deixa
+  // abertas (lista de datasets, ranking). Sem isto o proxy as serviria a
+  // qualquer visitante.
+  if (!req.cookies.get(TOKEN_COOKIE)?.value) {
+    return Response.json({ detail: "Entre para continuar." }, { status: 401 });
+  }
+
   const { path } = await ctx.params;
   const joined = path.map(encodeURIComponent).join("/");
   const method = req.method.toUpperCase();
