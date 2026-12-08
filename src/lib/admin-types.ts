@@ -64,7 +64,11 @@ export type AuditItem = {
 export type AuditResponse = {
   dataset: Dataset;
   kind: "static" | "dynamic";
-  computed_at: number;
+  /** "computing": ainda não há resultado; pergunte de novo. */
+  state?: "ready" | "computing";
+  /** Há um resultado mais novo sendo calculado. */
+  refreshing?: boolean;
+  computed_at: number | null;
   summary: Record<string, { total: number; accepted: number; suspect: number; rejected: number }>;
   total: number;
   offset: number;

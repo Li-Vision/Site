@@ -4,7 +4,7 @@ import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { HandSkeleton } from "@/components/HandSkeleton";
 import { Loading } from "@/components/Loading";
-import { Badge, Button, Empty, ErrorBox, PageTitle } from "@/components/ui";
+import { Badge, Button, Empty, ErrorBox, PageTitle, Spinner } from "@/components/ui";
 import { api, json } from "@/lib/api";
 import type { AuditItem, AuditResponse } from "@/lib/admin-types";
 
@@ -53,6 +53,27 @@ export default function DatasetExplorer({ params }: { params: Promise<{ id: stri
       .catch((e) => alive && (setPage((p) => ({ ...p, key })), setError(e instanceof Error ? e.message : String(e))));
     return () => { alive = false; };
   }, [key, load]);
+
+  // A auditoria roda em segundo plano no servidor: pergunta até ficar pronta.
+  const computing = page.res?.state === "computing";
+  const refreshing = !computing && !!page.res?.refreshing;
+  useEffect(() => {
+    if (!computing && !refreshing) return;
+    let alive = true;
+    const timer = setTimeout(() => {
+      load(0)
+        .then(({ r, page: first }) => {
+          if (!alive) return;
+          // Numa atualização de fundo, só troca a lista se o resultado mudou
+          // (senão apagaria o que "Carregar mais" já trouxe).
+          setPage((p) => (computing || p.res?.computed_at !== r.computed_at
+            ? { key, res: r, items: first }
+            : { ...p, res: r }));
+        })
+        .catch((e) => alive && setError(e instanceof Error ? e.message : String(e)));
+    }, 4000);
+    return () => { alive = false; clearTimeout(timer); };
+  }, [computing, refreshing, page.res, key, load]);
 
   const loading = page.key !== key;
   const res = page.res;
@@ -106,6 +127,16 @@ export default function DatasetExplorer({ params }: { params: Promise<{ id: stri
   if (loading && !res) return <Loading slow />;
   if (error && !res) return <ErrorBox onRetry={reload}>{error}</ErrorBox>;
   if (!res) return null;
+  if (res.state === "computing") {
+    return (
+      <>
+        <Link href="/admin/datasets" className="text-sm text-muted hover:text-fg">← Datasets</Link>
+        <PageTitle title={res.dataset.name} />
+        <Spinner label="Analisando as amostras pela primeira vez. Pode levar alguns minutos; depois fica guardado." />
+        {error && <div className="mt-4"><ErrorBox onRetry={reload}>{error}</ErrorBox></div>}
+      </>
+    );
+  }
 
   const summary = Object.entries(res.summary);
   const totals = summary.reduce((a, [, s]) => ({ total: a.total + s.total, suspect: a.suspect + s.suspect, rejected: a.rejected + s.rejected }), { total: 0, suspect: 0, rejected: 0 });
@@ -116,7 +147,7 @@ export default function DatasetExplorer({ params }: { params: Promise<{ id: stri
       <Link href="/admin/datasets" className="text-sm text-muted hover:text-fg">← Datasets</Link>
       <PageTitle title={res.dataset.name}>
         <span className="text-sm text-subtle">
-          auditado às {new Date(res.computed_at * 1000).toLocaleTimeString("pt-BR")} · {totals.total.toLocaleString("pt-BR")} amostras ·{" "}
+          auditado em {new Date((res.computed_at ?? 0) * 1000).toLocaleString("pt-BR")}{res.refreshing && " (atualizando…)"} · {totals.total.toLocaleString("pt-BR")} amostras ·{" "}
           <span className="text-error">{totals.rejected} rejeitadas</span> · <span className="text-warning">{totals.suspect} suspeitas</span>
         </span>
       </PageTitle>

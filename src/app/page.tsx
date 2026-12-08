@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AndroidIcon } from "@/components/AndroidIcon";
 import { ApkDownload } from "@/components/ApkDownload";
+import { MembersOnly } from "@/components/MembersOnly";
 import { ButtonLink, Card } from "@/components/ui";
 
 const APK_URL = process.env.NEXT_PUBLIC_APK_URL;
@@ -55,7 +56,9 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="#baixar" className="gap-2.5 px-6 py-3 text-base"><AndroidIcon size={24} color="#06222a" eyes="#00e5ff" />Baixar o app</ButtonLink>
-              <ButtonLink href="/traduzir" variant="outline" className="px-6 py-3 text-base">Traduzir um texto</ButtonLink>
+              <MembersOnly>
+                <ButtonLink href="/traduzir" variant="outline" className="px-6 py-3 text-base">Traduzir um texto</ButtonLink>
+              </MembersOnly>
             </div>
           </div>
           <div className="flex justify-center">
@@ -133,10 +136,12 @@ export default function Home() {
               O link de download será publicado em breve.
             </p>
           )}
-          <p className="mt-6 text-sm text-subtle">
-            Sem Android? Aqui no site você pode <Link href="/traduzir" className="text-primary hover:underline">traduzir textos</Link> e{" "}
-            <Link href="/aprender" className="text-primary hover:underline">aprender Libras</Link>.
-          </p>
+          <MembersOnly>
+            <p className="mt-6 text-sm text-subtle">
+              Sem Android? Aqui no site você pode <Link href="/traduzir" className="text-primary hover:underline">traduzir textos</Link> e{" "}
+              <Link href="/aprender" className="text-primary hover:underline">aprender Libras</Link>.
+            </p>
+          </MembersOnly>
         </div>
       </section>
     </>

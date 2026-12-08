@@ -3,16 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useSession } from "@/components/use-session";
+import { ButtonLink } from "@/components/ui";
 import type { SessionUser } from "@/lib/session-shared";
 
 /*
- * Componente cliente de propósito: o estado de login vem de /api/auth/session
- * depois que a página abre. Se o cabeçalho lesse o cookie no servidor, toda
- * página (inclusive a inicial) deixaria de ser estática.
+ * Componente cliente de propósito (ver useSession). Visitante vê só a marca e o
+ * botão de entrar: as demais páginas exigem login.
  */
 
-const publicLinks = [
+const memberLinks = [
   { href: "/", label: "Início" },
   { href: "/traduzir", label: "Traduzir" },
   { href: "/aprender", label: "Aprender" },
@@ -21,15 +22,8 @@ const publicLinks = [
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
+  const [user, setUser] = useSession();
   const [menu, setMenu] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/auth/session", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => setUser(d.user ?? null))
-      .catch(() => setUser(null));
-  }, [pathname]);
 
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -39,7 +33,7 @@ export function SiteHeader() {
     router.refresh();
   };
 
-  const links = user?.role === "admin" ? [...publicLinks, { href: "/admin", label: "Admin" }] : publicLinks;
+  const links = !user ? [] : user.role === "admin" ? [...memberLinks, { href: "/admin", label: "Admin" }] : memberLinks;
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
@@ -94,17 +88,21 @@ export function SiteHeader() {
                 </div>
               )}
             </div>
+          ) : user === null ? (
+            <ButtonLink href="/entrar">Entrar</ButtonLink>
           ) : null}
         </div>
       </div>
       {/* navegação compacta no celular */}
-      <nav className="flex gap-1 overflow-x-auto border-t border-line px-2 py-1 md:hidden" aria-label="Principal">
-        {links.map((l) => (
-          <Link key={l.href} href={l.href} className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${active(l.href) ? "text-primary" : "text-muted"}`}>
-            {l.label}
-          </Link>
-        ))}
-      </nav>
+      {links.length > 0 && (
+        <nav className="flex gap-1 overflow-x-auto border-t border-line px-2 py-1 md:hidden" aria-label="Principal">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${active(l.href) ? "text-primary" : "text-muted"}`}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

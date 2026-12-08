@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { TOKEN_COOKIE, USER_COOKIE, parseUser } from "@/lib/session-shared";
 
 /*
- * Site FECHADO: sem login só existem a tela de entrar e a de recuperar senha.
- * Todo o resto — inclusive a página inicial — exige sessão.
+ * Site FECHADO: sem login só existem a página inicial (apresentação), a tela de
+ * entrar e a de recuperar senha. Todo o resto exige sessão.
  *
  * A regra é invertida de propósito: em vez de listar o que é protegido, lista-se
  * o que é público. Uma página criada amanhã já nasce protegida; esquecer de
@@ -15,7 +15,7 @@ import { TOKEN_COOKIE, USER_COOKIE, parseUser } from "@/lib/session-shared";
  * cookie `lv_user` só abriria uma tela vazia.
  */
 
-const PUBLIC = ["/entrar", "/recuperar-senha"];
+const PUBLIC = ["/", "/entrar", "/recuperar-senha"];
 /** Páginas de acesso que não fazem sentido para quem já está logado. */
 const GUEST_ONLY = ["/entrar"];
 
@@ -27,8 +27,8 @@ export function proxy(req: NextRequest) {
 
   if (!hasToken && !PUBLIC.includes(pathname)) {
     const url = new URL("/entrar", req.url);
-    // Guarda o destino (menos a raiz, que é o padrão) para voltar depois do login.
-    if (pathname !== "/") url.searchParams.set("next", pathname + search);
+    // Guarda o destino para voltar depois do login.
+    url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
   }
   if ((pathname === "/admin" || pathname.startsWith("/admin/")) && user?.role !== "admin") {

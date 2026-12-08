@@ -42,3 +42,6 @@ next-env.d.ts
 
 # o exemplo de variáveis vai para o repo; os valores reais não
 !.env.example
+
+# WASM do MediaPipe, copiado de node_modules antes do dev/build
+/public/mediapipe/wasm/

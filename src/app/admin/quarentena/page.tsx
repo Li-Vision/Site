@@ -7,6 +7,7 @@ import { Badge, Button, Empty, ErrorBox, PageTitle } from "@/components/ui";
 import { api, json } from "@/lib/api";
 import type { Dataset, DatasetStats, QuarantineItem } from "@/lib/admin-types";
 import { useApi } from "@/lib/use-api";
+import { AuditSuspects } from "./AuditSuspects";
 
 /** Sinais sugeridos: o mais parecido no dataset e o palpite do modelo. */
 function suggestions(item: QuarantineItem): string[] {
@@ -167,7 +168,8 @@ export default function QuarentenaPage() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (list.loading) return <Loading slow={list.slow} />;
+  // Só na primeira carga: recarregar depois não desmonta a tela inteira.
+  if (list.loading && !list.data) return <Loading slow={list.slow} />;
   if (list.error) return <ErrorBox onRetry={list.reload}>{list.error}</ErrorBox>;
 
   const relabeled = current && target.trim().toUpperCase() !== current.label;
@@ -182,6 +184,8 @@ export default function QuarentenaPage() {
         <Kbd>1–9</Kbd> escolher sinal · <Kbd>S</Kbd> sugerido · <Kbd>A</Kbd> aprovar · <Kbd>D</Kbd><Kbd>D</Kbd> descartar
       </p>
 
+      <AuditSuspects onMoved={() => { setResolved(new Set()); list.reload(); }} />
+
       {perDataset.length > 1 && (
         <div className="mb-4 flex flex-wrap gap-2">
           <Chip active={!filter} onClick={() => setFilter(null)}>Todos ({items.length})</Chip>
@@ -192,7 +196,9 @@ export default function QuarentenaPage() {
       )}
 
       {visible.length === 0 ? (
-        <Empty title="Nenhuma amostra aguardando revisão">Quando a coleta encontrar algo suspeito, aparece aqui.</Empty>
+        <Empty title="Nenhuma amostra aguardando revisão">
+          Capturas novas suspeitas aparecem aqui sozinhas. As antigas, pelo botão “Revisar” acima.
+        </Empty>
       ) : (
         <div className="grid gap-6 xl:grid-cols-[1fr_minmax(460px,520px)]">
           {/* Grade */}

@@ -6,7 +6,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  // Site fechado (só com login): não faz sentido aparecer em buscadores.
+  // Só a página inicial é pública; o site continua fora dos buscadores.
   robots: { index: false, follow: false },
   title: { default: "Li-Vision — Libras com visão computacional", template: "%s · Li-Vision" },
   description:

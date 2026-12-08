@@ -43,3 +43,8 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--color-surface-alt) transparent;
 }
+
+/* Com o avatar fixo na tela (Traduzir), o widget flutuante do site some. */
+html:has([data-fixed-avatar]) :is([vw], #vlibras-access-wrapper, #vlibras-app-root) {
+  display: none !important;
+}
