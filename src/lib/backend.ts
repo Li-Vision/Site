@@ -21,6 +21,8 @@ const ALLOWED: [method: string, pattern: RegExp][] = [
   ["PUT", /^learning\/gestures\/[\w-]+$/],
   ["DELETE", /^learning\/gestures\/[\w-]+$/],
   ["POST", /^collect\/video-frames$/],
+  ["GET", /^collect\/audit-summary$/],
+  ["POST", /^collect\/datasets\/[\w-]+\/quarantine-suspects$/],
   ["GET", /^collect\/ranking$/],
   ["GET", /^collect\/datasets$/],
   ["GET", /^collect\/datasets\/[\w-]+\/(stats|audit)$/],
