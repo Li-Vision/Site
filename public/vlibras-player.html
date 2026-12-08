@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Avatar VLibras</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0e14; }
+  </style>
+</head>
+<body>
+  <!--
+    Player do VLibras isolado num iframe, para ocupar um espaço FIXO na tela
+    Traduzir (mesma ideia do WebView do app). O widget vive num shadow DOM e
+    ignora CSS externo; ele se acomoda à janela onde está, então a janela é o
+    próprio iframe. Conversa com a página por postMessage (mesma origem).
+  -->
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+
+  <!-- Mesma versão de src/components/VLibras.tsx e App/constants/vlibras.ts. -->
+  <script src="https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/vlibras-portal@v7.12.2/app/vlibras-plugin.js"></script>
+  <script>
+    (function () {
+      var ORIGIN = window.location.origin;
+
+      function tell(type) {
+        window.parent.postMessage({ source: "lv-vlibras", type: type }, ORIGIN);
+      }
+
+      window.addEventListener("message", function (event) {
+        if (event.origin !== ORIGIN || event.source !== window.parent) return;
+        var data = event.data || {};
+        if (data.source !== "lv-traduzir" || typeof data.text !== "string") return;
+        if (!window.plugin || !window.plugin.translate) return;
+        // Se a pessoa fechou o avatar no "X" dele, reabre antes de sinalizar.
+        if (window.VLibrasWidget && window.VLibrasWidget.open) window.VLibrasWidget.open();
+        window.plugin.translate(data.text);
+      });
+
+      if (!window.VLibras) {
+        tell("failed");
+        return;
+      }
+      // Sem `var widget`: o plugin já declara esse nome globalmente.
+      window.__lvWidget = new window.VLibras.Widget("https://vlibras.gov.br/app");
+
+      // O VLibras 7.12 só monta o player (e cria window.plugin) depois de
+      // aberto; tenta abrir até o botão existir e espera o player carregar.
+      var opened = false;
+      var tries = 0;
+      var timer = setInterval(function () {
+        if (window.plugin && window.plugin.translate) {
+          clearInterval(timer);
+          tell("ready");
+          return;
+        }
+        if (!opened) {
+          if (window.VLibrasWidget && typeof window.VLibrasWidget.open === "function") {
+            window.VLibrasWidget.open();
+            opened = true;
+          } else {
+            var host = document.getElementById("vlibras-access-wrapper");
+            var button = host && host.shadowRoot && host.shadowRoot.querySelector("#vlibras-button");
+            if (!button && tries > 20) button = document.querySelector("[vw-access-button]");
+            if (button) {
+              button.click();
+              opened = true;
+            }
+          }
+        }
+        if (++tries > 180) { // ~45 s
+          clearInterval(timer);
+          tell("failed");
+        }
+      }, 250);
+    })();
+  </script>
+</body>
+</html>
