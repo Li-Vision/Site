@@ -20,6 +20,7 @@ const ALLOWED: [method: string, pattern: RegExp][] = [
   ["POST", /^learning\/gestures(\/upload-image)?$/],
   ["PUT", /^learning\/gestures\/[\w-]+$/],
   ["DELETE", /^learning\/gestures\/[\w-]+$/],
+  ["POST", /^collect\/video-frames$/],
   ["GET", /^collect\/ranking$/],
   ["GET", /^collect\/datasets$/],
   ["GET", /^collect\/datasets\/[\w-]+\/(stats|audit)$/],

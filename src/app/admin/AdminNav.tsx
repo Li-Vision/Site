@@ -7,6 +7,7 @@ const items = [
   { href: "/admin", label: "Visão geral" },
   { href: "/admin/quarentena", label: "Quarentena" },
   { href: "/admin/datasets", label: "Datasets" },
+  { href: "/admin/video", label: "Importar vídeo" },
   { href: "/admin/modelos", label: "Modelos" },
   { href: "/admin/treino", label: "Treinar" },
   { href: "/admin/aprendizado", label: "Conteúdo do aprender" },

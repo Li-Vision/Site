@@ -12,10 +12,17 @@ Os dados vêm da mesma API do app ([Li-Vision/API](https://github.com/Li-Vision/
 |---|---|
 | Sem login (só estas duas) | `/entrar`, `/recuperar-senha` |
 | Com conta | `/` (apresentação e download do APK), `/traduzir`, `/aprender`, `/aprender/[id]`, `/perfil`, `/ranking` |
-| Admin | `/admin` (visão geral), `/admin/quarentena`, `/admin/datasets`, `/admin/datasets/[id]`, `/admin/modelos`, `/admin/modelos/[nome]`, `/admin/treino`, `/admin/aprendizado`, `/admin/config` |
+| Admin | `/admin` (visão geral), `/admin/quarentena`, `/admin/datasets`, `/admin/datasets/[id]`, `/admin/video`, `/admin/modelos`, `/admin/modelos/[nome]`, `/admin/treino`, `/admin/aprendizado`, `/admin/config` |
 
 Na quarentena: `↑`/`↓` navegam, `1`–`9` escolhem o sinal, `S` usa o sugerido,
 `A` aprova e `D` `D` descarta.
+
+## Importar vídeo
+
+`/admin/video` detecta mãos, corpo e rosto **no navegador** (o vídeo não sai do
+computador) e envia só os pontos para `POST /collect/video-frames` da API, que
+aplica as regras de conversão e a mesma validação da coleta do app. Os arquivos
+`.task` em `public/mediapipe/` são os mesmos do app.
 
 ## Como a autenticação funciona
 
