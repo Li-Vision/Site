@@ -10,9 +10,13 @@ Os dados vêm da mesma API do app ([Li-Vision/API](https://github.com/Li-Vision/
 
 | Área | Rotas |
 |---|---|
-| Sem login (só estas duas) | `/entrar`, `/recuperar-senha` |
-| Com conta | `/` (apresentação e download do APK), `/traduzir`, `/aprender`, `/aprender/[id]`, `/perfil`, `/ranking` |
+| Sem login (só estas três) | `/` (apresentação e download do APK), `/entrar`, `/recuperar-senha` |
+| Com conta | `/traduzir`, `/aprender`, `/aprender/[id]`, `/perfil`, `/ranking` |
 | Admin | `/admin` (visão geral), `/admin/quarentena`, `/admin/datasets`, `/admin/datasets/[id]`, `/admin/video`, `/admin/modelos`, `/admin/modelos/[nome]`, `/admin/treino`, `/admin/aprendizado`, `/admin/config` |
+
+A quarentena recebe sozinha as capturas novas suspeitas. As amostras antigas
+apontadas pela auditoria aparecem no topo da tela e só entram na fila de revisão
+quando o admin pede (saem do treino até serem aprovadas).
 
 Na quarentena: `↑`/`↓` navegam, `1`–`9` escolhem o sinal, `S` usa o sugerido,
 `A` aprova e `D` `D` descarta.
@@ -40,10 +44,11 @@ O navegador **nunca fala direto com a API** (padrão *backend-for-frontend*):
 
 Por isso a API não precisa de CORS para o site.
 
-**Site fechado:** sem sessão, qualquer página redireciona para `/entrar` (menos
-`/entrar` e `/recuperar-senha`). A regra do `proxy.ts` lista só o que é público,
-então uma página nova já nasce protegida. Não há cadastro no site: as contas
-são criadas pelo app. O site também pede aos buscadores para não indexar
+**Site fechado:** sem sessão, só a página inicial, `/entrar` e
+`/recuperar-senha` abrem; o resto redireciona para `/entrar`. O visitante vê no
+cabeçalho apenas o botão "Entrar". A regra do `proxy.ts` lista só o que é
+público, então uma página nova já nasce protegida. Não há cadastro no site: as
+contas são criadas pelo app. O site também pede aos buscadores para não indexar
 (`robots: noindex`).
 
 ## Rodando localmente
